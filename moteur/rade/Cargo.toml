@@ -1,0 +1,12 @@
+[package]
+name = "rade"
+description = "Le pont entre l'app Rade et l'émulateur fm1-emu"
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-only"
+
+[lib]
+crate-type = ["staticlib"]
+
+[dependencies]
+fm1-soc = { path = "../fm1-soc" }

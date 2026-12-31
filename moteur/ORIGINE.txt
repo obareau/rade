@@ -1,0 +1,4 @@
+fm1-isa, fm1-core et fm1-soc viennent de https://github.com/joakimeriksson/fm1-emu (MIT, Joakim Eriksson),
+version 0.6.1, commit 80943d68cb508865701e057a755be468e51d8837.
+Seul changement : deux gardes « if let » de fm1-core/src/lib.rs (decode_any) réécrites sans changer leur effet,
+pour compiler avec Rust 1.89. Les dossiers tests/ ne sont pas repris.

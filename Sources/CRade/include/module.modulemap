@@ -1,0 +1,4 @@
+module CRade {
+    header "CRade.h"
+    export *
+}
