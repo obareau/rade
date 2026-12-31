@@ -257,6 +257,11 @@ enum SelfTest {
         memory.boot(d); wait(4)
         desk.shelf.recorder.start(); for k in [2, 9, 5] as [UInt32] { rd_key(k, true); wait(0.4); rd_key(k, false); wait(0.2) }; desk.shelf.recorder.stop(); wait(1)
         rd_key(7, true); wait(0.3); desk.machine.tick(); _ = card.take()
+        for v in [desk.quay, desk.machine, desk.shelf] as [NSView] { print("     ", type(of: v), v.frame, v.isHidden, v.visibleRect, "calque", v.layer != nil) }
+        if let r = desk.quay.bitmapImageRepForCachingDisplay(in: desk.quay.bounds) {
+            desk.quay.cacheDisplay(in: desk.quay.bounds, to: r)
+            try? r.representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: out + ".quai.png"))
+        }
         let k = 2
         guard let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(desk.bounds.width) * k, pixelsHigh: Int(desk.bounds.height) * k, bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0) else { return 1 }
         rep.size = desk.bounds.size

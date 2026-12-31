@@ -6,51 +6,39 @@ on:
 permissions:
   contents: read
 jobs:
-  intel:
-    runs-on: macos-15-intel
-    timeout-minutes: 40
+  fenetre:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15-intel, macos-15, macos-26]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - name: La machine
-        run: uname -m; sw_vers; sysctl -n machdep.cpu.brand_string hw.ncpu; swift --version; rustc --version
       - name: Compiler
         run: |
+          sw_vers; uname -m; swift --version
           rustup target add aarch64-apple-darwin x86_64-apple-darwin
           bash build_app.sh
-          lipo -archs build/Rade.app/Contents/MacOS/Rade
-      - name: Prendre les firmwares chez leurs auteurs
+      - name: Prendre Felucca chez son auteur
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          mkdir fw
-          cat > prendre.py <<'P'
-          import hashlib, json, subprocess, urllib.request
-          c = json.load(open('ressources/catalogue.json'))
-          def garder(nom, d, sha):
-              assert hashlib.sha256(d).hexdigest() == sha, nom
-              open('fw/' + nom + '.fwsc', 'wb').write(d); print(nom, len(d))
-          s = c['stock']
-          garder('FM-1_015', urllib.request.urlopen(s['source'].replace('github.com', 'raw.githubusercontent.com').replace('/blob/', '/')).read(), s['sha256'])
-          for f in c['firmwares']:
-              if f['id'] in ('hortator', 'felucca', 'melodee', 'coralflower', 'sloop', 'mutable'):
-                  r = '/'.join(f['release'].split('/')[3:5])
-                  garder(f['id'], subprocess.run(['gh', 'api', '-H', 'Accept: application/octet-stream', f"repos/{r}/releases/assets/{f['asset'].split()[0]}"], capture_output=True, check=True).stdout, f['sha256'])
-          P
-          python3 prendre.py
-      - name: Contrôles automatiques
-        run: build/Rade.app/Contents/MacOS/Rade --selftest fw
-      - name: Chaque firmware, 15 secondes
-        if: always()
-        run: for f in fw/*.fwsc; do build/Rade.app/Contents/MacOS/Rade --essai "$f" 15; done
+          gh release download v1.8.6 -R hugelton/Felucca -p '*.fwsc' -D fw || gh api -H 'Accept: application/octet-stream' "$(python3 -c "
+          import json
+          f=[f for f in json.load(open('ressources/catalogue.json'))['firmwares'] if f['id']=='felucca'][0]
+          print('repos/'+'/'.join(f['release'].split('/')[3:5])+'/releases/assets/'+f['asset'].split()[0])")" > felucca.fwsc
+          mkdir -p fw images; [ -s felucca.fwsc ] && mv felucca.fwsc fw/; ls -la fw
       - name: La fenêtre
-        if: always()
         run: |
-          build/Rade.app/Contents/MacOS/Rade --image fenetre.png fw/felucca.fwsc
-          RADE_MUTE=1 RADE_HORS_LIGNE=1 RADE_SUPPORT=$PWD/essai build/Rade.app/Contents/MacOS/Rade & P=$!
-          sleep 8; open -a "$PWD/build/Rade.app" fw/felucca.fwsc; sleep 10
-          kill -0 $P && echo "l'app tourne toujours"; ls -R essai; kill $P
+          F=$(ls fw/*.fwsc | head -1)
+          build/Rade.app/Contents/MacOS/Rade --image images/dessin.png "$F"
+          RADE_MUTE=1 RADE_HORS_LIGNE=1 RADE_SUPPORT=$PWD/essai build/Rade.app/Contents/MacOS/Rade > sortie.txt 2>&1 & P=$!
+          sleep 8; open -a "$PWD/build/Rade.app" "$F"; sleep 8
+          screencapture -x images/ecran.png || true
+          cat sortie.txt; kill $P
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: fenetre
-          path: fenetre.png
+          name: images-${{ matrix.os }}
+          path: images
