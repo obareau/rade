@@ -8,6 +8,12 @@ Rade n'est pas une adaptation d'un firmware, comme [Hortator](https://github.com
 
 App non officielle, sans lien avec M-VAVE ni avec le Hub. Mac à puce Apple seulement, macOS 12.3 ou plus récent.
 
+## Installer
+
+Télécharger le zip de la [dernière version](https://github.com/obareau/rade/releases/latest) et glisser **Rade.app** dans Applications.
+
+L'app n'est pas notarisée par Apple : macOS bloque la première ouverture. L'ouvrir une fois, puis Réglages Système → Confidentialité et sécurité → **Ouvrir quand même**. Sous macOS 12 à 14, clic droit → **Ouvrir** suffit.
+
 ## Choisir un firmware
 
 - **Clic** : le télécharger s'il n'est pas à bord (flèche vers le bas), puis l'allumer. Une étiquette claire est à bord, l'orange est celle qui joue.

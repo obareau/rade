@@ -10,7 +10,8 @@ APP="$BUILD/Rade.app"
 VERSION="0.1.0"
 
 echo "▸ moteur (Rust)"
-MACOSX_DEPLOYMENT_TARGET=12.3 cargo build --release --offline --quiet --manifest-path "$HERE/moteur/Cargo.toml" -p rade
+# les messages d'erreur de Rust citent les sources : sans le dossier de celui qui compile
+RUSTFLAGS="--remap-path-prefix=$HERE=rade --remap-path-prefix=$HOME=~" MACOSX_DEPLOYMENT_TARGET=12.3 cargo build --release --offline --quiet --manifest-path "$HERE/moteur/Cargo.toml" -p rade
 echo "▸ app (Swift)"
 # le lien ne suit pas la bibliothèque Rust : on le refait à chaque fois
 rm -f "$(swift build -c release --package-path "$HERE" --show-bin-path)/Rade"
@@ -26,6 +27,7 @@ cp "$HERE/moteur/LICENSE-fm1-emu" "$RES/Licences/fm1-emu-MIT.txt"
 cp "$HERE/moteur/ORIGINE.txt" "$RES/Licences/"
 cp "$HERE/ressources/"*.json "$RES/"
 cp "$BIN" "$APP/Contents/MacOS/Rade"
+strip -S "$APP/Contents/MacOS/Rade"      # les infos de débogage citent aussi ces dossiers
 
 echo "▸ icône"
 ICONSET="$BUILD/AppIcon.iconset"
