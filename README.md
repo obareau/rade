@@ -6,7 +6,7 @@ Rade n'est pas une adaptation d'un firmware, comme [Hortator](https://github.com
 
 ![Rade](docs/rade.png)
 
-App non officielle, sans lien avec M-VAVE ni avec le Hub. macOS 12.3 ou plus récent, puce Apple ou Intel. **La part Intel est compilée mais n'a encore jamais tourné sur un vrai Mac Intel.**
+App non officielle, sans lien avec M-VAVE ni avec le Hub. macOS 12.3 ou plus récent, puce Apple ou Intel. Sur Intel, les firmwares les plus gourmands peuvent craquer.
 
 ## Installer
 
@@ -38,7 +38,7 @@ La fiche en bas dit si l'auteur de fm1-emu a déjà vu ce firmware tourner (521 
 
 Ce que fait chaque bouton dépend du firmware : ⌘? ouvre sa page. Le MIDI reçu va à la prise MIDI IN de la machine ; les canaux dépendent aussi du firmware.
 
-Dans la fente, le pourcentage est la part d'un cœur du Mac que prend l'émulation. Au-delà de 100 %, le firmware est trop lourd et le son craque.
+Dans la fente, le pourcentage est la part d'un cœur du Mac que prend l'émulation. Au-delà de 100 %, le firmware est trop lourd et le son craque. C'est surtout le cas sur un Mac Intel, avec des firmwares comme Melodee ou CoralFlower ; Hortator et Felucca sont plus légers.
 
 ## Les mémoires
 
