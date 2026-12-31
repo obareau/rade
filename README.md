@@ -6,7 +6,7 @@ Rade n'est pas une adaptation d'un firmware, comme [Hortator](https://github.com
 
 ![Rade](docs/rade.png)
 
-App non officielle, sans lien avec M-VAVE ni avec le Hub. Mac à puce Apple seulement, macOS 12.3 ou plus récent.
+App non officielle, sans lien avec M-VAVE ni avec le Hub. macOS 12.3 ou plus récent, puce Apple ou Intel. **La part Intel est compilée mais n'a encore jamais tourné sur un vrai Mac Intel.**
 
 ## Installer
 
@@ -63,9 +63,10 @@ Rade lit la liste du Hub une fois par jour au plus, et télécharge les paquets 
 
 ## Construire
 
-Command Line Tools d'Apple et Rust 1.89 ou plus récent :
+Command Line Tools d'Apple et Rust 1.89 ou plus récent, avec ses deux cibles :
 
 ```bash
+rustup target add aarch64-apple-darwin x86_64-apple-darwin
 bash build_app.sh --install
 ```
 

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Rade — construit Rade.app (Apple Silicon) avec les Command Line Tools et Rust.
+# Rade — construit Rade.app (Apple Silicon et Intel) avec les Command Line Tools et Rust.
 #   bash build_app.sh            → build/Rade.app
 #   bash build_app.sh --install  → copie aussi dans ~/Applications
 set -euo pipefail
@@ -7,16 +7,29 @@ set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BUILD="$HERE/build"
 APP="$BUILD/Rade.app"
-VERSION="0.1.0"
+VERSION="0.1.1"
 
-echo "▸ moteur (Rust)"
+echo "▸ moteur (Rust, arm64 + x86_64)"
 # les messages d'erreur de Rust citent les sources : sans le dossier de celui qui compile
-RUSTFLAGS="--remap-path-prefix=$HERE=rade --remap-path-prefix=$HOME=~" MACOSX_DEPLOYMENT_TARGET=12.3 cargo build --release --offline --quiet --manifest-path "$HERE/moteur/Cargo.toml" -p rade
-echo "▸ app (Swift)"
-# le lien ne suit pas la bibliothèque Rust : on le refait à chaque fois
-rm -f "$(swift build -c release --package-path "$HERE" --show-bin-path)/Rade"
-(cd "$HERE" && swift build -c release --product Rade)
-BIN="$(swift build -c release --package-path "$HERE" --show-bin-path)/Rade"
+RUSTFLAGS="--remap-path-prefix=$HERE=rade --remap-path-prefix=$HOME=~" MACOSX_DEPLOYMENT_TARGET=12.3 \
+    cargo build --release --offline --quiet --manifest-path "$HERE/moteur/Cargo.toml" -p rade --target aarch64-apple-darwin --target x86_64-apple-darwin
+mkdir -p "$BUILD/moteur"
+lipo -create "$HERE/moteur/target/aarch64-apple-darwin/release/librade.a" "$HERE/moteur/target/x86_64-apple-darwin/release/librade.a" -output "$BUILD/moteur/librade.a"
+
+echo "▸ app (Swift, arm64 + x86_64)"
+# Deux compilations puis lipo : pour viser macOS 12, Swift lie une bibliothèque de compatibilité que les
+# Command Line Tools récents ne livrent plus qu'en arm64. La part Intel s'en passe : Rade n'utilise ni
+# async/await ni la concurrence Swift, que cette bibliothèque rétro-porte surtout.
+cd "$HERE"
+ARMFLAGS=(-c release --arch arm64 --scratch-path .build/arm64)
+X86FLAGS=(-c release --arch x86_64 --scratch-path .build/x86_64 -Xswiftc -runtime-compatibility-version -Xswiftc none)
+ARM="$(swift build "${ARMFLAGS[@]}" --show-bin-path)/Rade"
+X86="$(swift build "${X86FLAGS[@]}" --show-bin-path)/Rade"
+rm -f "$ARM" "$X86"         # le lien ne suit pas la bibliothèque Rust : on le refait à chaque fois
+swift build "${ARMFLAGS[@]}" --product Rade
+swift build "${X86FLAGS[@]}" --product Rade
+BIN="$BUILD/Rade-universel"
+lipo -create "$ARM" "$X86" -output "$BIN"
 
 echo "▸ bundle"
 rm -rf "$APP"

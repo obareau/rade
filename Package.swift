@@ -9,6 +9,6 @@ let package = Package(
     targets: [
         .target(name: "CRade", path: "Sources/CRade"),
         .executableTarget(name: "Rade", dependencies: ["CRade"], path: "Sources/Rade",
-                          linkerSettings: [.unsafeFlags(["-Lmoteur/target/release", "-lrade"])]),
+                          linkerSettings: [.unsafeFlags(["-Lbuild/moteur", "-lrade"])]),
     ]
 )
