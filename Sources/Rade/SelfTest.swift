@@ -132,10 +132,9 @@ enum SelfTest {
         check("la prise est partie", r.state.phase == .running)
         r.stop(); wait(0.6)
         let truth = card.take()
-        let d = got.first.flatMap { try? Data(contentsOf: $0) } ?? Data()
-        let w = d.count > 44 ? stride(from: 44, to: d.count - 2, by: 3).map { i in Float((Int32(d[i]) << 8 | Int32(d[i + 1]) << 16 | Int32(d[i + 2]) << 24) >> 8) / 8_388_608 } : []
-        let start = stride(from: 0, to: truth.count, by: 2).first { o in o + w.count <= truth.count && (0..<min(6000, w.count)).allSatisfy { truth[o + $0] == w[$0] } }
-        check("identique à la sortie, échantillon par échantillon (\(w.count / 2)) : \(got.first?.lastPathComponent ?? "?")", w.count > 60_000 && start.map { o in w.indices.allSatisfy { truth[o + $0] == w[$0] } } == true)
+        let d: Data = got.first.flatMap { try? Data(contentsOf: $0) } ?? Data()
+        let w = samples(d), name = got.first?.lastPathComponent ?? "?"
+        check("identique à la sortie, échantillon par échantillon (\(w.count / 2)) : \(name)", w.count > 60_000 && contains(truth, w))
 
         // changer de bateau, et retrouver sa mémoire
         memory.boot(v15)
@@ -186,6 +185,28 @@ enum SelfTest {
         q.show(.aboard); check("À BORD : \(q.shown.count)", q.shown.count == 2)
         return verdict()
     }
+    /// Les échantillons d'un WAV 24 bits.
+    private static func samples(_ d: Data) -> [Float] {
+        var out: [Float] = [], i = 44
+        while i + 2 < d.count {
+            let v = UInt32(d[i]) << 8 | UInt32(d[i + 1]) << 16 | UInt32(d[i + 2]) << 24
+            out.append(Float(Int32(bitPattern: v) >> 8) / 8_388_608)
+            i += 3
+        }
+        return out
+    }
+    /// `part` se trouve-t-il quelque part dans `all`, à l'identique ?
+    private static func contains(_ all: [Float], _ part: [Float]) -> Bool {
+        var o = 0
+        while o + part.count <= all.count {
+            var k = 0
+            while k < part.count, all[o + k] == part[k] { k += 1 }
+            if k == part.count { return true }
+            o += 2
+        }
+        return false
+    }
+
     static func trial(_ path: String, _ seconds: Double) -> Int32 {
         guard let d = try? Data(contentsOf: URL(fileURLWithPath: path)) else { return 1 }
         rd_start()
