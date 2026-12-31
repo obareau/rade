@@ -227,6 +227,8 @@ final class Desk: NSView {
         quay = QuayView(c)
         super.init(frame: CGRect(origin: .zero, size: Self.design))
         addSubview(quay); addSubview(machine); addSubview(shelf)
+        // sinon, avant macOS 27, un volet peut peindre par-dessus son voisin
+        for v in [quay, machine, shelf] as [NSView] { v.clipsToBounds = true }
         shelf.onHint = { [weak self] h in if let self, CACurrentMediaTime() > self.said + 6 { self.machine.guestHint = h } }
         registerForDraggedTypes([.fileURL])
         place()

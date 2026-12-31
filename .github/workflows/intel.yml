@@ -37,6 +37,7 @@ jobs:
           sleep 8; open -a "$PWD/build/Rade.app" "$F"; sleep 8
           screencapture -x images/ecran.png || true
           cat sortie.txt; kill $P
+          build/Rade.app/Contents/MacOS/Rade --essai "$F" 12
       - uses: actions/upload-artifact@v4
         if: always()
         with:

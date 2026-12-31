@@ -178,6 +178,9 @@ enum SelfTest {
         let fixed = Panel.boxes.map { $0.1 } + [Panel.slot, Panel.input, Panel.output, Panel.vu, Panel.bezel]
         check("rien ne se chevauche sur la façade", fixed.indices.allSatisfy { a in fixed.indices.allSatisfy { a == $0 || !fixed[a].intersects(fixed[$0]) } })
         check("tout tient dans la façade", fixed.allSatisfy { CGRect(origin: .zero, size: Panel.size).contains($0) })
+        let desk = Desk(c), frame = NSWindow(contentRect: desk.frame, styleMask: [.borderless], backing: .buffered, defer: false)
+        frame.contentView = desk
+        check("chaque volet reste dans son cadre", [desk.quay, desk.machine, desk.shelf].allSatisfy { (v: NSView) in v.bounds.contains(v.visibleRect) })
         let q = QuayView(c)
         q.search.stringValue = "felucca"; q.reload()
         check("chercher « felucca » : \(q.shown.count) réponses", !q.shown.isEmpty && q.shown.count < 60 && q.shown.contains { $0.id == "felucca" })
@@ -257,11 +260,6 @@ enum SelfTest {
         memory.boot(d); wait(4)
         desk.shelf.recorder.start(); for k in [2, 9, 5] as [UInt32] { rd_key(k, true); wait(0.4); rd_key(k, false); wait(0.2) }; desk.shelf.recorder.stop(); wait(1)
         rd_key(7, true); wait(0.3); desk.machine.tick(); _ = card.take()
-        for v in [desk.quay, desk.machine, desk.shelf] as [NSView] { print("     ", type(of: v), v.frame, v.isHidden, v.visibleRect, "calque", v.layer != nil) }
-        if let r = desk.quay.bitmapImageRepForCachingDisplay(in: desk.quay.bounds) {
-            desk.quay.cacheDisplay(in: desk.quay.bounds, to: r)
-            try? r.representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: out + ".quai.png"))
-        }
         let k = 2
         guard let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(desk.bounds.width) * k, pixelsHigh: Int(desk.bounds.height) * k, bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0) else { return 1 }
         rep.size = desk.bounds.size

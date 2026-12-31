@@ -7,7 +7,7 @@ set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BUILD="$HERE/build"
 APP="$BUILD/Rade.app"
-VERSION="0.1.1"
+VERSION="0.1.2"
 
 echo "▸ moteur (Rust, arm64 + x86_64)"
 # les messages d'erreur de Rust citent les sources : sans le dossier de celui qui compile
