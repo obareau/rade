@@ -1,0 +1,56 @@
+# Les contrôles de Rade sur un vrai Mac Intel.
+name: Essai Intel
+on:
+  push:
+    branches: [essai-intel]
+permissions:
+  contents: read
+jobs:
+  intel:
+    runs-on: macos-15-intel
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: La machine
+        run: uname -m; sw_vers; sysctl -n machdep.cpu.brand_string hw.ncpu; swift --version; rustc --version
+      - name: Compiler
+        run: |
+          rustup target add aarch64-apple-darwin x86_64-apple-darwin
+          bash build_app.sh
+          lipo -archs build/Rade.app/Contents/MacOS/Rade
+      - name: Prendre les firmwares chez leurs auteurs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir fw
+          cat > prendre.py <<'P'
+          import hashlib, json, subprocess, urllib.request
+          c = json.load(open('ressources/catalogue.json'))
+          def garder(nom, d, sha):
+              assert hashlib.sha256(d).hexdigest() == sha, nom
+              open('fw/' + nom + '.fwsc', 'wb').write(d); print(nom, len(d))
+          s = c['stock']
+          garder('FM-1_015', urllib.request.urlopen(s['source'].replace('github.com', 'raw.githubusercontent.com').replace('/blob/', '/')).read(), s['sha256'])
+          for f in c['firmwares']:
+              if f['id'] in ('hortator', 'felucca', 'melodee', 'coralflower', 'sloop', 'mutable'):
+                  r = '/'.join(f['release'].split('/')[3:5])
+                  garder(f['id'], subprocess.run(['gh', 'api', '-H', 'Accept: application/octet-stream', f"repos/{r}/releases/assets/{f['asset'].split()[0]}"], capture_output=True, check=True).stdout, f['sha256'])
+          P
+          python3 prendre.py
+      - name: Contrôles automatiques
+        run: build/Rade.app/Contents/MacOS/Rade --selftest fw
+      - name: Chaque firmware, 15 secondes
+        if: always()
+        run: for f in fw/*.fwsc; do build/Rade.app/Contents/MacOS/Rade --essai "$f" 15; done
+      - name: La fenêtre
+        if: always()
+        run: |
+          build/Rade.app/Contents/MacOS/Rade --image fenetre.png fw/felucca.fwsc
+          RADE_MUTE=1 RADE_HORS_LIGNE=1 RADE_SUPPORT=$PWD/essai build/Rade.app/Contents/MacOS/Rade & P=$!
+          sleep 8; open -a "$PWD/build/Rade.app" fw/felucca.fwsc; sleep 10
+          kill -0 $P && echo "l'app tourne toujours"; ls -R essai; kill $P
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fenetre
+          path: fenetre.png
