@@ -6,7 +6,7 @@ Rade n'est pas une adaptation d'un firmware, comme [Hortator](https://github.com
 
 ![Rade](docs/rade.png)
 
-App non officielle, sans lien avec M-VAVE ni avec le Hub. macOS 12.3 ou plus récent, puce Apple ou Intel. Sur Intel, les firmwares les plus gourmands peuvent craquer.
+App non officielle, sans lien avec M-VAVE ni avec le Hub. macOS 12.3 ou plus récent, puce Apple ou Intel. Testée sur les deux, sur de vrais Mac ; sur Intel, les firmwares les plus gourmands peuvent craquer.
 
 ## Installer
 
